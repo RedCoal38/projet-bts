@@ -28,24 +28,19 @@ require_once __DIR__ . '/../Model/Livre.php';
  * FONCTION : recupererLivres()
  *
  * Objectif : récupérer les livres enregistrés dans la base,
- * éventuellement filtrés par leur titre, un auteur et une catégorie.
+ * éventuellement filtrés par une partie de leur titre.
  *
- * Paramètres facultatifs :
- *   $recherche : partie du titre recherchée ;
- *   $auteur : partie du nom ou du prénom d'un auteur ;
- *   $categorie : identifiant d'une catégorie (null = toutes).
+ * Paramètre :
+ *   $recherche : texte recherché dans le titre (chaîne facultative).
+ *   Si la recherche est vide, tous les livres sont renvoyés.
  *
- * Les critères renseignés se combinent avec AND :
- * le livre doit satisfaire chacun d'eux.
- * Si aucun critère n'est renseigné, tous les livres sont renvoyés.
+ * Retour :
+ *   Un tableau contenant des OBJETS Livre.
  *
- * Retour : un tableau contenant des OBJETS Livre.
- *
- * Exemples :
- *   $livres = recupererLivres();
- *   $livres = recupererLivres('Dune');
- *   $livres = recupererLivres('', 'Gaiman');
- *   $livres = recupererLivres('bons', 'Gaiman', 1);
+ * Exemple d'utilisation :
+ *   $livres = recupererLivres(); // tous les livres
+ *   $livres = recupererLivres("Dune"); // titres contenant « Dune »
+ *   echo $livres[0]->getTitre();
  *
  * Attention à la différence :
  *   - PDO::FETCH_ASSOC fournit des tableaux associatifs ;
@@ -53,16 +48,15 @@ require_once __DIR__ . '/../Model/Livre.php';
  *
  * @return Livre[]
  */
-function recupererLivres(string $recherche = '', string $auteur = '', ?int $categorie = null): array
+function recupererLivres(string $recherche = ''): array
 {
     // 1. Établir une connexion avec MariaDB.
     // La fonction creerConnexion() retourne un objet PDO.
     $pdo = creerConnexion();
 
     // trim() enlève les espaces inutiles en début et en fin de recherche.
-    // Une chaîne vide désactive le critère correspondant.
+    // Une recherche vide signifie « afficher tous les livres ».
     $recherche = trim($recherche);
-    $auteur = trim($auteur);
 
     // 2. Préparer le texte de notre requête SQL.
     //
@@ -81,7 +75,7 @@ function recupererLivres(string $recherche = '', string $auteur = '', ?int $cate
     //
     // CONCAT_WS(' ', a.prenom, a.nom) assemble prénom et nom avec
     // un espace, en ignorant les valeurs NULL.
-    // ORDER BY a.nom, a.prenom donne un ordre aux auteurs.
+    // ORDER BY a.nom donne un ordre aux auteurs.
     // SEPARATOR ', ' sépare leurs noms par une virgule et un espace.
     // GROUP BY regroupe les lignes qui appartiennent au même livre.
     //
@@ -103,57 +97,11 @@ function recupererLivres(string $recherche = '', string $auteur = '', ?int $cate
         LEFT JOIN auteur a ON a.id_auteur = e.id_auteur
         SQL;
 
-    // Nous construisons les conditions et leurs paramètres séparément.
-    // Il n'y a donc aucune concaténation de texte saisi dans le SQL.
-    $conditions = [];
-    $parametres = [];
-
-    // 3. Ajouter seulement les critères renseignés.
-    //
-    // LIKE permet de chercher un texte à l'intérieur du titre.
-    // Les caractères % encadrant la saisie signifient « zéro,
-    // un ou plusieurs caractères quelconques ».
-    if ($recherche !== '') {
-        $conditions[] = 'l.titre LIKE :recherche';
-        $parametres['recherche'] = '%' . $recherche . '%';
-    }
-
-    // Filtrer sur l'auteur demande une précaution :
-    //
-    // Si l'on écrit directement « WHERE a.nom LIKE :auteur »,
-    // les lignes des autres coauteurs seraient écartées avant
-    // GROUP_CONCAT(). Un livre écrit par Gaiman et Pratchett
-    // n'afficherait alors plus qu'un des deux noms.
-    //
-    // EXISTS teste s'il existe AU MOINS UN auteur correspondant
-    // au critère pour ce livre, sans retirer les autres auteurs
-    // des LEFT JOIN utilisés pour construire l'affichage.
-    // Les alias ea et aa sont locaux à cette sous-requête.
-    if ($auteur !== '') {
-        $conditions[] = <<<'SQL'
-            EXISTS (
-                SELECT 1
-                FROM ecrire ea
-                INNER JOIN auteur aa ON aa.id_auteur = ea.id_auteur
-                WHERE ea.id_livre = l.id_livre
-                  AND CONCAT_WS(' ', aa.prenom, aa.nom) LIKE :auteur
-            )
-            SQL;
-        $parametres['auteur'] = '%' . $auteur . '%';
-    }
-
-    // La liste déroulante transmet l'identifiant de la catégorie.
-    // Le paramètre est optionnel : null signifie « toutes ».
-    if ($categorie !== null) {
-        $conditions[] = 'l.id_categorie = :categorie';
-        $parametres['categorie'] = $categorie;
-    }
-
-    // implode(' AND ', ...) rassemble les conditions facultatives.
-    // La clause WHERE n'est ajoutée que s'il existe au moins
-    // un critère : autrement, la requête liste tous les livres.
-    if ($conditions !== []) {
-        $sql .= "\nWHERE " . implode("\n  AND ", $conditions);
+    // Une clause WHERE peut être placée après les jointures et avant GROUP BY.
+    // Nous ne l'ajoutons que si l'utilisateur a saisi une recherche.
+    $rechercheActive = $recherche !== '';
+    if ($rechercheActive) {
+        $sql .= "\nWHERE l.titre LIKE :recherche";
     }
 
     // GROUP BY rassemble les auteurs de chaque livre.
@@ -168,26 +116,34 @@ function recupererLivres(string $recherche = '', string $auteur = '', ?int $cate
         ORDER BY l.titre
         SQL;
 
-    // 4. Exécuter la requête SQL.
+    // 3. Exécuter la requête SQL selon la recherche demandée.
     //
-    // prepare() prépare la requête, tandis que execute()
-    // transmet séparément les valeurs des paramètres nommés.
-    // Cela fonctionne aussi lorsque le tableau de paramètres
-    // est vide (aucun filtre).
+    // Sans recherche, query() exécute directement le SELECT sans paramètre.
+    // Avec recherche, prepare() prépare le SQL contenant :recherche,
+    // puis execute() transmet séparément la valeur recherchée.
+    // Cela évite d'injecter directement une valeur utilisateur dans SQL.
     //
-    // Les % et _ éventuellement saisis par l'utilisateur restent
-    // ici des caractères spéciaux de LIKE : nous ne traitons pas
-    // encore leur échappement littéral dans cet exercice.
-    $requete = $pdo->prepare($sql);
-    $requete->execute($parametres);
+    // Les signes % ajoutés à la valeur signifient « n'importe quelle
+    // suite de caractères ». « %Dune% » correspond donc à « Dune ».
+    // NB : les signes % et _ éventuellement saisis par l'utilisateur
+    // restent ici des caractères spéciaux pour LIKE.
+    if (!$rechercheActive) {
+        $requete = $pdo->query($sql);
+    } else {
+        $requete = $pdo->prepare($sql);
+        $requete->execute(['recherche' => '%' . $recherche . '%']);
+    }
 
-    // 5. Récupérer toutes les lignes du résultat.
+    // 4. Récupérer toutes les lignes du résultat.
     //
     // fetchAll() retourne un tableau contenant les lignes.
-    // PDO::FETCH_ASSOC représente chaque ligne par un tableau
-    // associatif, par exemple $ligne['titre'].
     //
-    // Exemple de ligne :
+    // PDO::FETCH_ASSOC indique que chaque ligne doit être
+    // représentée par un tableau associatif :
+    //
+    // $ligne['titre'] au lieu de $ligne[1].
+    //
+    // Exemple d'une ligne récupérée :
     // [
     //     'id_livre' => 1,
     //     'titre' => '1984',
@@ -196,20 +152,28 @@ function recupererLivres(string $recherche = '', string $auteur = '', ?int $cate
     //     'auteurs' => 'George Orwell'
     // ]
     //
-    // Si aucun livre ne correspond, fetchAll() retourne [].
+    // Si aucun livre n'existe, fetchAll() retourne [].
     $lignes = $requete->fetchAll(PDO::FETCH_ASSOC);
 
-    // 6. Transformer les lignes SQL en objets Livre.
-    // Nous créons un tableau vide et parcourons chaque ligne.
+    // 5. Transformer les lignes SQL en objets Livre.
+    //
+    // Nous créons un tableau vide qui accueillera les objets.
+    // foreach parcourt chaque ligne renvoyée par PDO.
     $livres = [];
+
     foreach ($lignes as $ligne) {
         // new Livre(...) appelle le constructeur de la classe Livre.
-        // Les clés proviennent des colonnes SQL ou de leurs alias.
-        // (int) et (float) convertissent les valeurs vers
-        // les types attendus par le constructeur.
         //
-        // Si un livre n'a pas d'auteur, GROUP_CONCAT() renvoie NULL.
-        // L'opérateur ?? fournit alors « Non renseigné », une chaîne.
+        // Les noms des clés viennent des colonnes SQL ou de leurs alias :
+        // id_livre, titre, annee_publication, prix et auteurs.
+        //
+        // (int) et (float) convertissent les valeurs vers
+        // les types attendus par le constructeur de Livre.
+        //
+        // S'il n'existe aucun auteur associé au livre,
+        // GROUP_CONCAT() renvoie NULL. L'opérateur ?? permet alors
+        // de fournir la valeur de remplacement « Non renseigné ».
+        // Cela respecte le type string attendu par Livre.
         $livres[] = new Livre(
             (int) $ligne['id_livre'],
             $ligne['titre'],
@@ -219,8 +183,8 @@ function recupererLivres(string $recherche = '', string $auteur = '', ?int $cate
         );
     }
 
-    // 7. Renvoyer les livres au programme appelant.
-    // Même si aucun résultat n'est trouvé, on renvoie [].
+    // 6. Renvoyer le tableau d'objets au programme appelant.
+    // Même si la base ne contient aucun livre, on renvoie [].
     return $livres;
 }
 
@@ -280,25 +244,32 @@ function recupererLivreParId(int $id): ?Livre
         SQL;
 
     // 3. Préparer la requête SQL.
+    //
     // Contrairement à query(), prepare() n'exécute pas
     // immédiatement la requête.
     // Elle retourne un objet PDOStatement.
     $requete = $pdo->prepare($sql);
 
     // 4. Exécuter la requête en fournissant la valeur de :id.
+    //
     // Exemple : si $id vaut 3, MariaDB recherche
     // le livre dont id_livre = 3.
+    //
     // PDO associe la valeur au paramètre nommé.
     $requete->execute(['id' => $id]);
 
     // 5. Récupérer une seule ligne du résultat.
+    //
     // fetch() récupère une ligne, contrairement à
     // fetchAll() qui récupère toutes les lignes.
+    //
     // PDO::FETCH_ASSOC retourne un tableau associatif.
+    //
     // Si aucun livre n'est trouvé, fetch() retourne false.
     $ligne = $requete->fetch(PDO::FETCH_ASSOC);
 
     // 6. Gérer le cas où aucun livre ne correspond à l'identifiant.
+    //
     // La fonction annonce ?Livre : elle renvoie donc null
     // plutôt que false quand aucun résultat n'existe.
     if ($ligne === false) {
@@ -306,9 +277,13 @@ function recupererLivreParId(int $id): ?Livre
     }
 
     // 7. Transformer la ligne trouvée en objet Livre.
-    // Le constructeur attend une chaîne pour l'auteur.
-    // Elle contient tous les auteurs regroupés par SQL,
-    // ou « Non renseigné » si nécessaire.
+    //
+    // Comme dans recupererLivres(), on utilise les valeurs
+    // du tableau associatif pour appeler le constructeur.
+    //
+    // Le constructeur de Livre attend toujours une chaîne
+    // pour l'auteur. Elle contient désormais tous les auteurs
+    // regroupés par SQL, ou « Non renseigné » si nécessaire.
     return new Livre(
         (int) $ligne['id_livre'],
         $ligne['titre'],
