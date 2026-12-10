@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#193e57"><title>QCM PHP orienté objet — BTS SIO SLAM</title><style>
+:root{color-scheme:light;--navy:#193e57;--blue:#276b92;--pale:#eaf3f9;--line:#c8dce9;--ink:#1f303a;--muted:#526978;--white:#fff;--green:#145b41;--red:#983c3c;--orange:#946014}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#f4f8fb;color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.55}.wrapper{max-width:880px;margin:0 auto;padding:24px 20px 70px}.masthead{font-size:.77rem;letter-spacing:.12em;text-transform:uppercase;color:#46677d;font-weight:750}.hero{background:linear-gradient(120deg,#143c57,#286f94);color:white;border-radius:20px;padding:27px 32px;margin-top:12px;box-shadow:0 12px 30px #2449611b}.hero h1{font-size:clamp(1.7rem,3.8vw,2.4rem);line-height:1.2;margin:7px 0 12px}.hero p{margin:0;color:#e5f1f8}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pill{font-size:.8rem;padding:4px 11px;background:#ffffff24;border:1px solid #ffffff3f;border-radius:40px}.card{background:white;border:1px solid var(--line);border-radius:18px;padding:27px 30px;margin-top:21px;box-shadow:0 5px 25px #0e37570a}.intro{font-size:.98rem;color:#374f60}.progress-top{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:650;color:var(--navy)}.progress-track{height:9px;background:#dce9f1;border-radius:50px;overflow:hidden}.progress-fill{height:100%;width:0;background:#29759d;border-radius:50px;transition:width .18s}.kicker{color:#246b90;font-size:.81rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-top:25px}h2{font-size:1.35rem;line-height:1.4;margin:8px 0 15px;color:var(--navy)}pre{font:500 .91rem/1.53 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;padding:18px 20px;border-radius:10px;background:var(--pale);border-left:4px solid #82b8d7;color:#233a4b;margin:10px 0 20px}.answers{display:grid;gap:10px;margin-top:18px}.choice{display:flex;gap:13px;align-items:flex-start;border:1.5px solid #cfdce6;border-radius:12px;padding:15px 16px;cursor:pointer;background:white;min-height:54px;transition:background .1s,border .1s}.choice:hover{background:#f4f9fc;border-color:#82b8d7}.choice:has(input:checked){background:#e8f4fb;border-color:var(--blue)}.choice:focus-within{outline:3px solid #9ed5f6;outline-offset:2px}.choice input{margin-top:5px;width:18px;height:18px;accent-color:#19638d;flex-shrink:0}.choice span{display:block;flex:1}.controls{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;justify-content:space-between}.controls button,.actions button{font:inherit;font-weight:750;border:1.5px solid var(--blue);border-radius:9px;padding:10px 19px;cursor:pointer;background:#fff;color:var(--navy)}.controls button.primary,.actions button.primary{background:#236e97;color:white}.controls button:hover:not(:disabled),.actions button:hover:not(:disabled){filter:brightness(.93)}button:focus-visible{outline:3px solid #91c8ee;outline-offset:2px}button:disabled{opacity:.42;cursor:not-allowed}.note{font-size:.91rem;color:var(--muted);margin:15px 0 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.result-head{display:flex;align-items:center;flex-wrap:wrap;gap:22px;border-bottom:1px solid var(--line);padding-bottom:21px}.score{font-weight:850;font-size:3.2rem;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}.score small{font-size:1.2rem;color:var(--muted)}.score-sub{font-size:.94rem;color:var(--muted)}.feedback{margin-top:22px;padding:15px 17px;border-radius:10px;background:#eaf3f9;color:#1c465f;border-left:4px solid #3281a9}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.review-list{display:grid;gap:14px}.review{border:1px solid #d5e0e8;border-radius:13px;padding:19px;background:white;break-inside:avoid}.review.correct{border-left:5px solid #3c9871}.review.incorrect{border-left:5px solid #b65b5b}.review.unanswered{border-left:5px solid #c89b48}.review h3{margin:0 0 10px;font-size:1.03rem;color:var(--navy)}.status{font-size:.79rem;letter-spacing:.025em;font-weight:800}.status.good{color:var(--green)}.status.bad{color:var(--red)}.status.neutral{color:var(--orange)}.review p{margin:.5em 0}.review .explain{background:#eff6fa;border-radius:8px;padding:11px 13px;color:#294659;margin-top:10px}.compact-pre{font-size:.78rem;margin:6px 0 12px;padding:11px}.small{font-size:.87rem}.hidden{display:none!important}.footer{margin-top:25px;font-size:.85rem;color:#526b7a;text-align:center}.warning{background:#fff7e7;border:1px solid #e6ca82;border-radius:10px;padding:11px 13px;margin:14px 0;color:#70501c}
+@media (max-width:560px){.wrapper{padding:14px 12px 35px}.hero{padding:23px 20px;border-radius:15px}.card{padding:21px 16px}.controls button{flex:1}h2{font-size:1.15rem}pre{font-size:.79rem;padding:13px}}
+@media print{body{background:white}.hero{color:#193e57!important;background:none;box-shadow:none;padding:0}.hero p{color:#193e57}.card{box-shadow:none}.controls,.actions,.intro,.progress-top,.progress-track,.note,.warning,.footer{display:none!important}.review-list{display:block}.review{margin-bottom:12px;page-break-inside:avoid}.wrapper{max-width:none;padding:0}}
+</style><link rel="stylesheet" href="../css/style.css"></head>
+<body class="has-site-nav"><a class="site-skip" href="#mainContent">Aller au QCM</a><div class="sitebar"><div class="sitebar-inner"><div class="sitebar-row"><a class="site-brand" href="../index.html">BTS SIO 2 <span>PHP · SQL · SLAM</span></a><nav class="site-pages" aria-label="Navigation principale"><a href="../index.html">Accueil</a><a href="../ressources.html">TP et fiches</a><a href="php-poo.html" aria-current="page">QCM interactif</a></nav></div><div class="site-context">Vous êtes ici : <strong>QCM interactif › PHP orienté objet</strong></div></div></div><div class="wrapper">
+<div class="masthead">BTS SIO 2e année &nbsp;|&nbsp; SLAM &nbsp;|&nbsp; B2-DEV</div>
+<header class="hero"><div class="meta"><span class="pill">QCM formatif — non noté</span><span class="pill">15 questions</span><span class="pill">Environ 15 à 20 minutes</span></div><h1>Programmation orientée objet en PHP</h1><p>Classes, objets, attributs, méthodes, constructeur, <code>$this</code> et encapsulation.</p></header>
+<section class="card intro" id="intro"><strong>Consigne.</strong> Pour chaque question, choisis une seule réponse. Tu peux revenir en arrière et modifier tes choix avant de terminer. À la fin, tu obtiens un score indicatif et une correction expliquée. <strong>Ce QCM n'est pas noté.</strong><p class="note">Aucune réponse n'est transmise : le calcul et la correction s’effectuent dans ton navigateur, sans compte.</p></section>
+<main id="mainContent"><section class="card" id="quiz" aria-label="Questions du QCM"><div class="progress-top"><span id="position">Question 1 / 15</span><span id="answered">0 réponse sur 15</span></div><div class="progress-track" role="progressbar" aria-label="Questions renseignées" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0" id="progress"><div class="progress-fill" id="progressFill"></div></div><div class="kicker" id="topic"></div><h2 id="prompt" tabindex="-1"></h2><pre id="code" class="hidden"></pre><fieldset id="answersFieldset" style="border:0;padding:0;margin:0;min-width:0"><legend class="sr">Choisissez une réponse</legend><div class="answers" id="answers"></div></fieldset><div class="controls"><button type="button" id="previous">← Précédente</button><button type="button" class="primary" id="next">Suivante →</button></div><div class="warning hidden" id="unfinished" role="alert"></div><p class="note">Les réponses apparaissent seulement après validation du QCM.</p></section>
+<section id="results" class="card hidden" aria-live="polite"><div class="result-head"><div><div class="kicker">Résultat indicatif</div><div class="score"><span id="score">—</span><small> / 20</small></div><div class="score-sub" id="detailScore"></div></div><div style="flex:1"><h2 style="margin-bottom:4px">Correction et explications</h2><p class="note" style="margin:0">Les réponses correctes et les explications figurent ci-dessous. Le résultat reste personnel.</p></div></div><div class="feedback" id="feedback"></div><div class="actions"><button class="primary" id="retry" type="button">Recommencer le QCM</button><button id="print" type="button">Imprimer ma correction</button></div><div class="review-list" id="review"></div></section></main>
+<div class="footer"><a href="../ressources.html#fiches">Consulter la fiche de révision</a> · <a href="../index.html">Retour à l’accueil</a><br>Fiche de révision POO — BTS SIO SLAM · QCM autonome sans collecte de données</div>
+</div><script>
+'use strict';
+const questions = [
+  {
+    "topic": "Classe et objet",
+    "question": "Quel est le rôle d’une classe en programmation orientée objet ?",
+    "choices": [
+      "Elle sert uniquement à enregistrer des données dans MariaDB.",
+      "Elle définit un modèle commun : des attributs et des méthodes pour créer des objets.",
+      "Elle est une variable qui ne peut contenir qu’une seule valeur.",
+      "Elle correspond à un objet déjà créé dans la mémoire."
+    ],
+    "answer": 1,
+    "explanation": "Une classe décrit la structure et les comportements des objets. Un objet est une instance de cette classe."
+  },
+  {
+    "topic": "Attributs",
+    "question": "Dans ce code, quel élément correspond à un attribut (ou propriété) de la classe ?",
+    "code": "class Voiture {\n    public string $marque;\n\n    public function getMarque(): string {\n        return $this->marque;\n    }\n}",
+    "choices": [
+      "getMarque()",
+      "$marque",
+      "return",
+      "Voiture()"
+    ],
+    "answer": 1,
+    "explanation": "$marque est une propriété qui contient une information de chaque voiture. getMarque() est une méthode."
+  },
+  {
+    "topic": "Méthodes",
+    "question": "Une méthode est…",
+    "choices": [
+      "une fonction déclarée dans une classe.",
+      "une valeur obligatoirement privée.",
+      "un fichier PHP importé avec require.",
+      "une nouvelle instance créée avec new."
+    ],
+    "answer": 0,
+    "explanation": "Une méthode est une fonction définie dans une classe ; elle peut effectuer une action et/ou retourner une valeur."
+  },
+  {
+    "topic": "Instanciation",
+    "question": "Quelle instruction crée un nouvel objet de la classe Voiture en appelant son constructeur à trois paramètres ?",
+    "code": "public function __construct(string $marque, string $modele, float $prix) {\n    // Initialisation des propriétés\n}",
+    "choices": [
+      "$voiture = Voiture(\"Renault\", \"Clio\", 13500.0);",
+      "$voiture = new Voiture(\"Renault\", \"Clio\", 13500.0);",
+      "$voiture = new Voiture();",
+      "$voiture = class Voiture(\"Renault\", \"Clio\", 13500.0);"
+    ],
+    "answer": 1,
+    "explanation": "new crée une instance et appelle automatiquement __construct(). Ici, les trois arguments du constructeur sont obligatoires."
+  },
+  {
+    "topic": "Instances distinctes",
+    "question": "Ces deux instructions utilisent exactement les mêmes arguments. Que peut-on affirmer ?",
+    "code": "$voiture1 = new Voiture(\"Renault\", \"Clio\", 13500.0);\n$voiture2 = new Voiture(\"Renault\", \"Clio\", 13500.0);",
+    "choices": [
+      "$voiture1 et $voiture2 sont deux variables qui désignent le même objet.",
+      "PHP crée un seul objet pour éviter les doublons.",
+      "Deux objets distincts sont créés, même si leurs valeurs sont identiques.",
+      "La seconde instruction remplace obligatoirement le premier objet."
+    ],
+    "answer": 2,
+    "explanation": "Chaque exécution de new crée un nouvel objet. Deux objets distincts peuvent contenir exactement les mêmes valeurs."
+  },
+  {
+    "topic": "Affectation entre objets",
+    "question": "Après ces instructions, quelle affirmation est correcte ?",
+    "code": "$voiture1 = new Voiture(\"Renault\", \"Clio\", 13500.0);\n$voiture2 = new Voiture(\"Peugeot\", \"208\", 15000.0);\n\n$voiture1 = $voiture2;\n$voiture1->appliquerRemise();",
+    "choices": [
+      "Les deux variables désignent maintenant la Peugeot 208, dont le prix est passé à 13 500 €.",
+      "Les deux variables continuent de désigner deux voitures distinctes.",
+      "La remise est appliquée à la Renault Clio, car $voiture1 a été créée en premier.",
+      "L’affectation $voiture1 = $voiture2 crée un troisième objet Voiture."
+    ],
+    "answer": 0,
+    "explanation": "L’affectation $voiture1 = $voiture2 ne crée pas de nouvel objet : les deux variables désignent désormais la même Peugeot 208. La remise de 10 % modifie donc son prix de 15 000 € à 13 500 €. L’ancien objet Renault n’est plus désigné par $voiture1. En PHP, copier une variable contenant un objet ne copie pas l’objet lui-même."
+  },
+  {
+    "topic": "Constructeur",
+    "question": "Pourquoi PHP appelle-t-il automatiquement __construct() au moment de new ?",
+    "choices": [
+      "Parce que son nom appartient aux méthodes magiques reconnues par PHP.",
+      "Parce que toute méthode public est appelée automatiquement.",
+      "Parce que __construct() est obligatoirement déclaré private.",
+      "Parce que le mot-clé return déclenche le constructeur."
+    ],
+    "answer": 0,
+    "explanation": "__construct() est une méthode magique : PHP lui réserve un rôle particulier et l’appelle automatiquement lors de la création d’un objet."
+  },
+  {
+    "topic": "Arguments obligatoires",
+    "question": "Avec ce constructeur, que se passe-t-il si on écrit new Voiture() sans fournir d’argument ?",
+    "code": "public function __construct(string $marque, string $modele, float $prix) {\n    $this->marque = $marque;\n    $this->modele = $modele;\n    $this->prix = $prix;\n}",
+    "choices": [
+      "PHP donne automatiquement la valeur null aux trois paramètres.",
+      "PHP signale une erreur : des arguments obligatoires manquent.",
+      "PHP crée un tableau associatif vide.",
+      "Le constructeur n’est pas appelé."
+    ],
+    "answer": 1,
+    "explanation": "Les trois paramètres n’ont pas de valeur par défaut. Il faut donc fournir trois arguments à l’appel de new Voiture(...)."
+  },
+  {
+    "topic": "$this",
+    "question": "Lorsqu’on exécute $voiture2->appliquerRemise(), que représente $this à l’intérieur de cette méthode ?",
+    "code": "public function appliquerRemise(): void {\n    $this->prix = $this->prix * 0.90;\n}",
+    "choices": [
+      "La classe Voiture dans son ensemble.",
+      "Toujours le premier objet créé.",
+      "L’objet $voiture2 sur lequel la méthode est appelée.",
+      "Le paramètre $prix du constructeur."
+    ],
+    "answer": 2,
+    "explanation": "$this désigne l’objet qui exécute actuellement la méthode. Dans cet appel, $this représente $voiture2."
+  },
+  {
+    "topic": "Appel de méthode",
+    "question": "Comment demande-t-on à l’objet $voiture de lancer sa méthode envoyerEnRevision() ?",
+    "choices": [
+      "$voiture.envoyerEnRevision();",
+      "$voiture->envoyerEnRevision();",
+      "$voiture::envoyerEnRevision;",
+      "envoyerEnRevision->$voiture();"
+    ],
+    "answer": 1,
+    "explanation": "L’opérateur -> sert à accéder à un membre d’un objet, notamment à appeler une méthode avec ses parenthèses."
+  },
+  {
+    "topic": "Visibilité",
+    "question": "Dans du code situé à l’extérieur de la classe, quelle affirmation est correcte ?",
+    "code": "class Voiture {\n    public string $marque;\n    private float $prix;\n}",
+    "choices": [
+      "On peut lire directement $voiture->prix sans restriction.",
+      "Une fois initialisé, $voiture->marque est accessible directement ; $voiture->prix ne l’est pas.",
+      "Les propriétés public sont uniquement accessibles depuis les méthodes privées.",
+      "Les propriétés private sont systématiquement accessibles avec des crochets [\"prix\"]."
+    ],
+    "answer": 1,
+    "explanation": "public autorise l’accès direct depuis l’extérieur. private limite l’accès au code de la classe ; une méthode publique peut éventuellement exposer la valeur."
+  },
+  {
+    "topic": "Getter",
+    "question": "La propriété prix est private. Comment récupérer sa valeur depuis l’extérieur si la classe possède la méthode getPrix() ?",
+    "code": "public function getPrix(): float {\n    return $this->prix;\n}",
+    "choices": [
+      "$voiture->prix",
+      "$voiture[\"prix\"]",
+      "$voiture->getPrix()",
+      "$this->getPrix() dans n’importe quel fichier PHP"
+    ],
+    "answer": 2,
+    "explanation": "Un getter est une méthode publique qui permet de consulter une propriété. Ici, getPrix() renvoie la valeur avec return."
+  },
+  {
+    "topic": "Setter et contrôle",
+    "question": "Pourquoi passer par un setter comme setPrix(float $prix) plutôt que rendre directement prix public ?",
+    "choices": [
+      "Pour rendre toute modification impossible.",
+      "Pour empêcher automatiquement toute requête SQL.",
+      "Pour contrôler la nouvelle valeur avant de modifier la propriété, par exemple refuser un prix négatif.",
+      "Pour créer un nouvel objet à chaque changement de prix."
+    ],
+    "answer": 2,
+    "explanation": "Un setter peut imposer des règles de validation. Il n’est pas nécessaire de proposer un setter pour chaque propriété (par exemple un identifiant)."
+  },
+  {
+    "topic": "Type de retour",
+    "question": "Que signifie void dans la déclaration public function appliquerRemise(): void ?",
+    "choices": [
+      "La méthode ne doit pas renvoyer de valeur.",
+      "La méthode ne peut pas modifier les propriétés.",
+      "La méthode est forcément privée.",
+      "La méthode retourne automatiquement true."
+    ],
+    "answer": 0,
+    "explanation": "Le type void indique qu’aucune valeur n’est renvoyée à l’appelant. Une méthode void peut néanmoins modifier l’état de son objet."
+  },
+  {
+    "topic": "Tableau d’objets",
+    "question": "$livres est un tableau d’objets Livre, qui possèdent getTitre(). Quelle écriture convient pour afficher chaque titre ?",
+    "choices": [
+      "foreach ($livres as $livre) { echo $livre[\"titre\"]; }",
+      "foreach ($livres as $livre) { echo $livre->getTitre(); }",
+      "foreach ($livres as $livre) { echo Livre::titre; }",
+      "echo $livres->getTitre();"
+    ],
+    "answer": 1,
+    "explanation": "foreach parcourt les éléments du tableau. Chaque élément étant un objet Livre, on appelle sa méthode avec ->. L’écriture [\"titre\"] correspondrait à un tableau associatif."
+  }
+];
+const state = {index:0,answers:Array(questions.length).fill(null),submitted:false};
+const $ = id => document.getElementById(id);
+function renderQuestion(){
+ const q=questions[state.index]; const count=state.answers.filter(a=>a!==null).length;
+ $('position').textContent=`Question ${state.index+1} / ${questions.length}`;
+ $('answered').textContent=`${count} réponse${count>1?'s':''} sur ${questions.length}`;
+ $('progress').setAttribute('aria-valuenow',String(count));
+ $('progressFill').style.width=`${count/questions.length*100}%`;
+ $('topic').textContent=q.topic;
+ $('prompt').textContent=q.question;
+ if(q.code){$('code').textContent=q.code;$('code').classList.remove('hidden')}
+ else{$('code').textContent='';$('code').classList.add('hidden')}
+ $('answers').replaceChildren();
+ q.choices.forEach((v,i)=>{
+  const label=document.createElement('label');label.className='choice';
+  const input=document.createElement('input');input.type='radio';input.name='option';input.value=String(i);input.checked=state.answers[state.index]===i;
+  input.addEventListener('change',()=>{state.answers[state.index]=i;renderProgressOnly();$('unfinished').classList.add('hidden')});
+  const span=document.createElement('span');span.textContent=v;label.append(input,span);$('answers').append(label);
+ });
+ $('previous').disabled=state.index===0;
+ $('next').textContent=state.index===questions.length-1?'Voir ma correction':'Suivante →';
+ $('unfinished').classList.add('hidden');
+}
+function renderProgressOnly(){let c=state.answers.filter(a=>a!==null).length;$('answered').textContent=`${c} réponse${c>1?'s':''} sur ${questions.length}`;$('progress').setAttribute('aria-valuenow',String(c));$('progressFill').style.width=`${c/questions.length*100}%`}
+$('previous').addEventListener('click',()=>{if(state.index>0){state.index--;renderQuestion();$('prompt').focus()}});
+$('next').addEventListener('click',()=>{if(state.index<questions.length-1){state.index++;renderQuestion();$('prompt').focus()}else{finish()}});
+function node(tag,text,className){const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(className)el.className=className;return el}
+function finish(){
+ const unanswered=state.answers.filter(x=>x===null).length;
+ if(unanswered>0){const box=$('unfinished');box.textContent=`Il reste ${unanswered} question${unanswered>1?'s':''} sans réponse. Tu peux revenir en arrière ou cliquer une nouvelle fois sur « Voir ma correction » pour terminer quand même.`;
+  if(box.classList.contains('hidden')){box.classList.remove('hidden');return}}
+ state.submitted=true;let right=questions.filter((q,i)=>state.answers[i]===q.answer).length;
+ const score=Math.round((right/questions.length*20)*10)/10;
+ $('quiz').classList.add('hidden');$('intro').classList.add('hidden');$('results').classList.remove('hidden');
+ $('score').textContent=String(score).replace('.',',');
+ $('detailScore').textContent=`${right} réponse${right>1?'s':''} correcte${right>1?'s':''} sur ${questions.length} · ${unanswered} sans réponse`;
+ $('feedback').textContent=right===questions.length?'Toutes les réponses sont correctes ! Tu peux expliquer chaque notion en t’appuyant sur la correction.':right>=Math.ceil(questions.length*0.73)?'La plupart des notions sont comprises. Regarde les explications des réponses incorrectes pour consolider les points restants.':'Utilise les explications ci-dessous pour repérer les notions à retravailler, puis recommence le QCM si tu le souhaites.';
+ const review=$('review');review.replaceChildren();
+ questions.forEach((q,i)=>{
+  const user=state.answers[i],good=user===q.answer;
+  const kind=user===null?'unanswered':good?'correct':'incorrect';
+  const box=node('article',undefined,`review ${kind}`);
+  const status=node('div',user===null?'Non répondu':good?'Réponse correcte':'Réponse à revoir',`status ${user===null?'neutral':good?'good':'bad'}`);
+  const h=node('h3',`${i+1}. ${q.question}`);box.append(status,h);
+  if(q.code){box.append(node('pre',q.code,'compact-pre'))}
+  box.append(node('p',`Ta réponse : ${user===null?'Aucune réponse':q.choices[user]}`,'small'));
+  if(!good)box.append(node('p',`Bonne réponse : ${q.choices[q.answer]}`,'small'));
+  box.append(node('div',q.explanation,'explain'));
+  review.append(box);
+ });
+ $('results').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('retry').addEventListener('click',()=>{state.index=0;state.answers=Array(questions.length).fill(null);state.submitted=false;$('results').classList.add('hidden');$('quiz').classList.remove('hidden');$('intro').classList.remove('hidden');renderQuestion();window.scrollTo({top:0,behavior:'smooth'})});
+$('print').addEventListener('click',()=>window.print());
+renderQuestion();
+</script></body></html>
