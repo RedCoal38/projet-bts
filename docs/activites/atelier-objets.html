@@ -46,6 +46,8 @@ small{font-size:.8rem;color:#617486}a{color:#195e86}
 </div></div></section>
 <section class="panel"><h2>La classe Voiture (version simplifiée)</h2>
 <pre>class Voiture {
+    public string $marque;
+    public string $modele;
     private float $prix;
 
     public function __construct(
@@ -72,7 +74,7 @@ small{font-size:.8rem;color:#617486}a{color:#195e86}
         }
         $this->prix = $prix;
     }
-}</pre><p>Dans cet extrait pédagogique, les propriétés <code>marque</code> et <code>modele</code> sont créées par affectation pour alléger la lecture ; le code du cours peut les déclarer explicitement. Les méthodes ci-dessus servent de modèle au simulateur.</p><p><a href="../index.html">Retour au site pédagogique</a></p></section></main>
+}</pre><p>Les propriétés <code>marque</code> et <code>modele</code> sont publiques dans cet exemple ; <code>prix</code> est privée et ses modifications passent par les méthodes de la classe. Les méthodes ci-dessus servent de modèle au simulateur.</p><p><a href="../index.html">Retour au site pédagogique</a></p></section></main>
 <script>
 "use strict";
 const missions=[
