@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier POO — Manipuler les objets · BTS SIO 2</title><link rel="stylesheet" href="../css/style.css">
+<style>
+body{background:#f3f5f8;color:#233347;font:16px/1.6 system-ui,sans-serif;margin:0}
+.bar{background:#18344c;color:white;padding:13px max(18px,calc((100vw - 1200px)/2));display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.bar a{color:white;text-decoration:none}.bar a:hover{text-decoration:underline}.bar strong{margin-right:auto}
+header{background:#234862;color:#fff;padding:22px max(18px,calc((100vw - 1200px)/2))}h1{margin:.1em 0;font-size:1.9rem}
+main{max-width:1200px;margin:20px auto;padding:0 18px 50px}
+.panel{background:#fff;border:1px solid #d5e0e9;border-radius:9px;padding:20px;margin:18px 0}
+h2{font-size:1.2rem;color:#214a64;margin:0 0 12px}.lead{color:#4d6276}
+button{border:0;border-radius:5px;background:#1f5576;color:#fff;padding:9px 13px;font:inherit;cursor:pointer;margin:4px 5px 4px 0}
+button:hover{background:#153d57}button.secondary{background:#e8f0f7;color:#18344c;border:1px solid #b6ccdc}
+button:focus-visible,textarea:focus-visible{outline:3px solid #e3b759;outline-offset:2px}
+.selector{display:flex;flex-wrap:wrap;gap:9px;margin:13px 0}
+.selector button[aria-pressed=true]{background:#18344c;box-shadow:0 0 0 3px #8fbbd4}
+.columns{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(295px,1fr);gap:16px}
+pre,textarea,.lines{font:13px/1.55 ui-monospace,Consolas,monospace}
+textarea{width:100%;min-height:180px;padding:12px;border:1px solid #aebfce;background:#f8fbfd;resize:vertical;tab-size:4}
+pre{background:#edf4f9;border:1px solid #d8e4ed;padding:12px;overflow:auto;white-space:pre-wrap}
+.lines{border:1px solid #d4e0ea;background:#f8fbfe;border-radius:6px;max-height:380px;overflow:auto;padding:5px 0}
+.code-line{display:flex;white-space:pre;min-height:24px;padding-right:8px}
+.code-line .num{flex:0 0 38px;text-align:right;padding-right:9px;color:#74899a;user-select:none;border-right:1px solid #d6e1ea;margin-right:8px}
+.code-line.done{background:#e1f3e7}.code-line.next{background:#d5ecfa;box-shadow:inset 4px 0 #297ca8}.code-line.error{background:#ffe5dd;box-shadow:inset 4px 0 #ba6049}
+legend{font-size:.88rem;color:#50657a}.status{border-left:4px solid #3b7a9c;background:#eef5f9;padding:12px 14px;margin-top:12px}
+.status.ok{border-color:#358057;background:#e8f5ed}.status.bad{border-color:#bf644c;background:#fff0eb}
+.data{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0}
+.data th,.data td{border:1px solid #d1dce5;padding:6px 8px;text-align:left}.data th{background:#eaf2f8}
+small{font-size:.8rem;color:#617486}a{color:#195e86}
+@media(max-width:850px){.columns{grid-template-columns:1fr}}@media(max-width:600px){.panel{padding:14px}.bar{gap:12px}}
+</style></head>
+<body><nav class="bar"><strong>BTS SIO 2 · SLAM</strong><a href="../index.html">Accueil</a><a href="../ressources.html">TP et fiches</a><a href="diagnostic-pdo.html">Enquête PDO</a></nav>
+<header><p>Atelier de manipulation · PHP orienté objet</p><h1>Manipuler les objets Voiture</h1><p>Modifier le code, l'exécuter instruction par instruction et observer les variables.</p></header>
+<main><section class="panel"><h2>Comment travailler ?</h2><p><strong>1.</strong> Choisissez une mission. <strong>2.</strong> Cliquez sur « Étape suivante » pour exécuter chaque instruction et suivez le surlignage bleu. <strong>3.</strong> Observez l'état des objets. <strong>4.</strong> Modifiez le programme pour résoudre le problème, puis cliquez sur « Recommencer » avant de le tester.</p><p><strong>Important :</strong> c'est un simulateur JavaScript d'un petit sous-ensemble de PHP, pas un interpréteur PHP complet. Il n'exécute pas de véritable code PHP sur GitHub Pages.</p></section>
+<section class="panel" id="atelier"><h2>Choisir une mission</h2>
+<div class="selector" id="missions"><button type="button" data-mission="0" aria-pressed="true">1 · L'annonce disparue</button><button type="button" data-mission="1" aria-pressed="false">2 · La remise invisible</button><button type="button" data-mission="2" aria-pressed="false">3 · Prix refusé</button></div>
+<p id="objectif" class="lead"></p><ol id="consignes"></ol>
+<div class="columns"><div>
+<h2>Programme PHP à modifier</h2><textarea id="editor" spellcheck="false" aria-label="Programme PHP à corriger"></textarea>
+<p><button type="button" id="reset">Recommencer</button><button type="button" id="step">Étape suivante</button><button type="button" id="all" class="secondary">Tout exécuter</button><button type="button" id="solution" class="secondary">Voir une solution</button></p>
+<h2>Exécution pas à pas</h2><div class="lines" id="listing" aria-live="polite"></div><p><small>Bleu : prochaine instruction. Vert : déjà exécutée. Rouge : instruction ayant provoqué une erreur.</small></p>
+</div><div>
+<h2>État des variables et des objets</h2><div id="variables"></div><div id="objets"></div>
+<h2>Sortie du programme</h2><pre id="console">Aucune instruction exécutée.</pre>
+<div class="status" id="retour" aria-live="polite">Commencez par exécuter la première instruction.</div>
+</div></div></section>
+<section class="panel"><h2>La classe Voiture (version simplifiée)</h2>
+<pre>class Voiture {
+    private float $prix;
+
+    public function __construct(
+        string $marque, string $modele, float $prix
+    ) {
+        $this->marque = $marque;
+        $this->modele = $modele;
+        $this->setPrix($prix);
+    }
+
+    public function appliquerRemise(): void {
+        $this->prix = $this->prix * 0.90;
+    }
+
+    public function getPrix(): float {
+        return $this->prix;
+    }
+
+    public function setPrix(float $prix): void {
+        if ($prix < 0) {
+            throw new InvalidArgumentException(
+                "Le prix ne peut pas être négatif."
+            );
+        }
+        $this->prix = $prix;
+    }
+}</pre><p>Dans cet extrait pédagogique, les propriétés <code>marque</code> et <code>modele</code> sont créées par affectation pour alléger la lecture ; le code du cours peut les déclarer explicitement. Les méthodes ci-dessus servent de modèle au simulateur.</p><p><a href="../index.html">Retour au site pédagogique</a></p></section></main>
+<script>
+"use strict";
+const missions=[
+{title:"L'annonce disparue",goal:"Deux voitures sont créées, puis une affectation fait perdre à $voiture1 sa référence vers la Clio. Retrouvez la ligne en cause et corrigez le programme pour conserver deux voitures distinctes.",
+tasks:["Exécutez les deux premiers new et observez les deux objets.","Exécutez l'affectation puis observez vers quel objet pointent les deux variables.","Supprimez l'affectation inutile, recommencez et vérifiez que les deux voitures restent distinctes."],
+code:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$voiture2 = new Voiture("Peugeot", "208", 15000);\n$voiture1 = $voiture2;\n$voiture1->appliquerRemise();\necho $voiture1->getPrix();\necho $voiture2->getPrix();',
+solution:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$voiture2 = new Voiture("Peugeot", "208", 15000);\n$voiture1->appliquerRemise();\necho $voiture1->getPrix();\necho $voiture2->getPrix();'},
+{title:"La remise invisible",goal:"Le prix de la voiture est réduit, mais la variable $prixFinal contient null : appliquerRemise() est une méthode void. Modifiez le programme pour récupérer puis afficher le prix mis à jour.",
+tasks:["Exécutez les instructions : observez le prix dans l'objet et la valeur de $prixFinal.","Séparez l'appel de appliquerRemise() de la lecture avec getPrix().","Recommencez et vérifiez qu'un prix numérique s'affiche."],
+code:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$prixFinal = $voiture1->appliquerRemise();\necho $prixFinal;',
+solution:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$voiture1->appliquerRemise();\n$prixFinal = $voiture1->getPrix();\necho $prixFinal;'},
+{title:"Prix refusé",goal:"Un setter protège l'état de la voiture : il refuse un prix négatif. Identifiez l'instruction qui provoque l'exception et remplacez-la par une modification valide.",
+tasks:["Exécutez le new, puis repérez la ligne surlignée en rouge.","Lisez le message d'erreur, ainsi que la validation dans setPrix().","Donnez un prix supérieur ou égal à zéro, recommencez et vérifiez le résultat."],
+code:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$voiture1->setPrix(-10);\necho $voiture1->getPrix();',
+solution:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$voiture1->setPrix(12000);\necho $voiture1->getPrix();'}
+];
+const $=id=>document.getElementById(id);
+function escapeHTML(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+let mission=0,lines=[],next=0,error=-1,vars={},objects={},counter=0,output=[];
+function lineSet(){lines=$("editor").value.split("\n");next=0;error=-1;vars={};objects={};counter=0;output=[];render()}
+function choose(i){mission=i;document.querySelectorAll("[data-mission]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.mission)===i)));$("objectif").textContent=missions[i].goal;$("consignes").replaceChildren(...missions[i].tasks.map(t=>{let li=document.createElement("li");li.textContent=t;return li}));$("editor").value=missions[i].code;lineSet()}
+function fmt(v){if(v===null)return "null";if(v===undefined)return "indéfini";if(typeof v==="object")return "référence objet #"+v.ref;return String(v)}
+function render(){let done=next,html=lines.map((l,i)=>'<div class="code-line '+(i===error?"error":i<done?"done":i===done?"next":"")+'"><span class="num">'+(i+1)+'</span><span>'+escapeHTML(l)+'</span></div>').join("");$("listing").innerHTML=html;let names=Object.keys(vars);$("variables").innerHTML='<h3>Variables</h3>'+(names.length?'<table class="data"><tr><th>Variable</th><th>Valeur</th></tr>'+names.map(k=>'<tr><td>'+escapeHTML("$"+k)+'</td><td>'+escapeHTML(fmt(vars[k]))+'</td></tr>').join("")+'</table>':"<p>Aucune variable pour l'instant.</p>");let o=Object.entries(objects);$("objets").innerHTML='<h3>Objets en mémoire</h3>'+(o.length?'<table class="data"><tr><th>Objet</th><th>Valeurs</th></tr>'+o.map(([id,v])=>'<tr><td>#'+id+'</td><td>'+escapeHTML(v.marque+" "+v.modele+" — "+v.prix.toFixed(2)+" €")+'</td></tr>').join("")+'</table>':"<p>Aucun objet pour l'instant.</p>");$("console").textContent=output.length?output.join("\n"):"Aucune sortie pour le moment.";}
+function value(k){if(!(k in vars))throw Error("La variable $"+k+" n'est pas définie.");return vars[k]}
+function obj(k){let a=value(k);if(!a||typeof a!=="object"||!("ref" in a))throw Error("$"+k+" ne désigne pas un objet Voiture.");return objects[a.ref]}
+function exec(line){
+let s=line.trim();if(s===""||s.startsWith("//"))return;
+let m;
+if((m=s.match(/^\$(\w+)\s*=\s*new Voiture\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*;$/))){let p=Number(m[4]);if(p<0)throw Error("InvalidArgumentException : le prix ne peut pas être négatif.");let id=++counter;objects[id]={marque:m[2],modele:m[3],prix:p};vars[m[1]]={ref:id};return}
+if((m=s.match(/^\$(\w+)\s*=\s*\$(\w+)->(appliquerRemise|getPrix)\(\)\s*;$/))){let o=obj(m[2]);if(m[3]==="appliquerRemise"){o.prix*=.9;vars[m[1]]=null}else{vars[m[1]]=o.prix}return}
+if((m=s.match(/^\$(\w+)\s*=\s*\$(\w+)\s*;$/))){vars[m[1]]=value(m[2]);return}
+if((m=s.match(/^\$(\w+)->(appliquerRemise|getPrix|setPrix)\(\s*(-?\d+(?:\.\d+)?)?\s*\)\s*;$/))){let o=obj(m[1]);if(m[2]==="appliquerRemise"){o.prix*=.9;return}if(m[2]==="getPrix")return;let p=Number(m[3]);if(p<0)throw Error("InvalidArgumentException : le prix ne peut pas être négatif.");o.prix=p;return}
+if((m=s.match(/^echo\s+\$(\w+)->getPrix\(\)\s*;$/))){output.push(String(obj(m[1]).prix));return}
+if((m=s.match(/^echo\s+\$(\w+)\s*;$/))){let v=value(m[1]);output.push(v===null?"[rien : null]":fmt(v));return}
+throw Error("Instruction non reconnue dans ce simulateur. Utilisez les constructions proposées dans les exemples.");
+}
+function step(){if(error>=0||next>=lines.length)return;try{exec(lines[next]);next++;render();if(next>=lines.length)feedback()}catch(e){error=next;render();$("retour").className="status bad";$("retour").textContent="Erreur à la ligne "+(next+1)+" : "+e.message}}
+function feedback(){let ok=false,msg="";if(mission===0){ok=vars.voiture1&&vars.voiture2&&vars.voiture1.ref!==vars.voiture2.ref;msg=ok?"Deux objets distincts : chaque variable désigne une voiture différente.":"Les deux variables désignent le même objet. L'affectation écrase la référence précédente de $voiture1."}if(mission===1){ok=typeof vars.prixFinal==="number";msg=ok?"Le prix a été lu avec getPrix() après la remise : il est maintenant utilisable dans $prixFinal.":"La remise a modifié l'objet, mais appliquerRemise(): void ne renvoie pas le prix. Utilisez getPrix()."}if(mission===2){ok=Object.values(objects).some(o=>o.prix>=0)&&error<0;msg=ok?"Le setter a accepté un prix valide.":"Le setter empêche les prix négatifs : corrigez la valeur passée à setPrix()."}$("retour").className="status "+(ok?"ok":"bad");$("retour").textContent=msg}
+$("step").onclick=step;$("all").onclick=()=>{let limit=lines.length;while(next<limit&&error<0)step()};$("reset").onclick=lineSet;$("solution").onclick=()=>{if(confirm("Afficher une solution possible en remplaçant le code saisi ?")){$("editor").value=missions[mission].solution;lineSet()}};$("editor").addEventListener("input",()=>{$("retour").className="status";$("retour").textContent="Code modifié : exécutez de nouveau le programme.";lineSet()});document.querySelectorAll("[data-mission]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.mission))));choose(0);
+</script></body></html>
