@@ -27,6 +27,13 @@ legend{font-size:.88rem;color:#50657a}.status{border-left:4px solid #3b7a9c;back
 .data{border-collapse:collapse;width:100%;font-size:.88rem;margin:10px 0}
 .data th,.data td{border:1px solid #d1dce5;padding:6px 8px;text-align:left}.data th{background:#eaf2f8}
 small{font-size:.8rem;color:#617486}a{color:#195e86}
+.reference-box{border:1px solid #bfdae9;background:#f1f8fd;border-radius:6px;padding:10px 12px;margin:9px 0}
+.reference-box .reference-vars{font-weight:700;color:#194b69}
+.reference-box .reference-arrow{font-weight:800;color:#397a9e;margin:0 6px}
+.reference-box .reference-object{font-weight:700}
+.reference-box small{display:block;color:#4d6276}
+.trace-note{font-size:.85rem;color:#4e6478;margin-top:3px}
+#detailStep{margin:10px 0;background:#f0f6fa;padding:9px 12px;border-left:3px solid #387a9e;border-radius:4px}
 @media(max-width:850px){.columns{grid-template-columns:1fr}}@media(max-width:600px){.panel{padding:14px}.bar{gap:12px}}
 </style></head>
 <body><nav class="bar"><strong>BTS SIO 2 · SLAM</strong><a href="../index.html">Accueil</a><a href="../ressources.html">TP et fiches</a><a href="diagnostic-pdo.html">Enquête PDO</a></nav>
@@ -40,8 +47,10 @@ small{font-size:.8rem;color:#617486}a{color:#195e86}
 <p><button type="button" id="reset">Recommencer</button><button type="button" id="step">Étape suivante</button><button type="button" id="all" class="secondary">Tout exécuter</button><button type="button" id="solution" class="secondary">Voir une solution</button></p>
 <h2>Exécution pas à pas</h2><div class="lines" id="listing" aria-live="polite"></div><p><small>Bleu : prochaine instruction. Vert : déjà exécutée. Rouge : instruction ayant provoqué une erreur.</small></p>
 </div><div>
-<h2>État des variables et des objets</h2><div id="variables"></div><div id="objets"></div>
-<h2>Sortie du programme</h2><pre id="console">Aucune instruction exécutée.</pre>
+<h2>État des variables et des objets</h2><div id="variables"></div>
+<h3>Qui désigne quel objet ?</h3><div id="references"></div><div id="objets"></div>
+<h2>Sortie réelle des echo</h2><pre id="console">Aucune instruction exécutée.</pre>
+<div id="echoTrace"></div><p id="detailStep" aria-live="polite">Exécutez une ligne pour observer ce qu'elle produit.</p>
 <div class="status" id="retour" aria-live="polite">Commencez par exécuter la première instruction.</div>
 </div></div></section>
 <section class="panel"><h2>La classe Voiture (version simplifiée)</h2>
@@ -93,25 +102,49 @@ solution:'$voiture1 = new Voiture("Renault", "Clio", 13500);\n$voiture1->setPrix
 ];
 const $=id=>document.getElementById(id);
 function escapeHTML(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
-let mission=0,lines=[],next=0,error=-1,vars={},objects={},counter=0,output=[];
-function lineSet(){lines=$("editor").value.split("\n");next=0;error=-1;vars={};objects={};counter=0;output=[];render()}
+let mission=0,lines=[],next=0,error=-1,vars={},objects={},counter=0,output=[],echoTrace=[],lastNotice="";
+function lineSet(){
+lines=$("editor").value.split("\n");next=0;error=-1;vars={};objects={};counter=0;output=[];echoTrace=[];lastNotice="";
+render();$("retour").className="status";$("retour").textContent="Commencez par exécuter la première instruction.";
+}
 function choose(i){mission=i;document.querySelectorAll("[data-mission]").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.mission)===i)));$("objectif").textContent=missions[i].goal;$("consignes").replaceChildren(...missions[i].tasks.map(t=>{let li=document.createElement("li");li.textContent=t;return li}));$("editor").value=missions[i].code;lineSet()}
 function fmt(v){if(v===null)return "null";if(v===undefined)return "indéfini";if(typeof v==="object")return "référence objet #"+v.ref;return String(v)}
-function render(){let done=next,html=lines.map((l,i)=>'<div class="code-line '+(i===error?"error":i<done?"done":i===done?"next":"")+'"><span class="num">'+(i+1)+'</span><span>'+escapeHTML(l)+'</span></div>').join("");$("listing").innerHTML=html;let names=Object.keys(vars);$("variables").innerHTML='<h3>Variables</h3>'+(names.length?'<table class="data"><tr><th>Variable</th><th>Valeur</th></tr>'+names.map(k=>'<tr><td>'+escapeHTML("$"+k)+'</td><td>'+escapeHTML(fmt(vars[k]))+'</td></tr>').join("")+'</table>':"<p>Aucune variable pour l'instant.</p>");let o=Object.entries(objects);$("objets").innerHTML='<h3>Objets en mémoire</h3>'+(o.length?'<table class="data"><tr><th>Objet</th><th>Valeurs</th></tr>'+o.map(([id,v])=>'<tr><td>#'+id+'</td><td>'+escapeHTML(v.marque+" "+v.modele+" — "+v.prix.toFixed(2)+" €")+'</td></tr>').join("")+'</table>':"<p>Aucun objet pour l'instant.</p>");$("console").textContent=output.length?output.join("\n"):"Aucune sortie pour le moment.";}
+function render(){
+let done=next;
+$("listing").innerHTML=lines.map((l,i)=>'<div class="code-line '+(i===error?"error":i<done?"done":i===done?"next":"")+'"><span class="num">'+(i+1)+'</span><span>'+escapeHTML(l)+'</span></div>').join("");
+let names=Object.keys(vars);
+$("variables").innerHTML='<h3>Variables</h3>'+(names.length?'<table class="data"><tr><th>Variable</th><th>Valeur</th></tr>'+names.map(k=>'<tr><td>'+escapeHTML("$"+k)+'</td><td>'+escapeHTML(fmt(vars[k]))+'</td></tr>').join("")+'</table>':"<p>Aucune variable pour l'instant.</p>");
+let entries=Object.entries(objects);
+$("objets").innerHTML='<h3>Objets encore accessibles</h3>'+(entries.length?'<table class="data"><tr><th>Objet</th><th>Valeurs</th></tr>'+entries.map(([id,v])=>'<tr><td>#'+id+'</td><td>'+escapeHTML(v.marque+" "+v.modele+" — "+v.prix.toFixed(2)+" €")+'</td></tr>').join("")+'</table>':"<p>Aucun objet accessible pour l'instant.</p>");
+$("references").innerHTML=entries.length?entries.map(([id,o])=>{
+  let names=Object.entries(vars).filter(([k,v])=>v&&typeof v==="object"&&v.ref===Number(id)).map(([k])=>"$"+k);
+  return '<div class="reference-box"><span class="reference-vars">'+names.map(escapeHTML).join(" et ")+'</span><span class="reference-arrow">→</span><span class="reference-object">objet #'+id+' : '+escapeHTML(o.marque+" "+o.modele)+'</span><small>Prix : '+escapeHTML(o.prix.toFixed(2))+' €</small></div>';
+}).join(""):'<p>Aucune référence vers un objet actuellement.</p>';
+$("console").textContent=output.length?output.join(""):"Aucun caractère affiché.";
+$("echoTrace").innerHTML=echoTrace.length?'<p class="trace-note"><strong>Détail des appels à echo</strong> (ces valeurs sont concaténées, sans retour à la ligne automatique) :</p><table class="data"><tr><th>Instruction</th><th>Texte ajouté</th></tr>'+echoTrace.map(x=>'<tr><td>'+escapeHTML(x.expression)+'</td><td>'+escapeHTML(x.value===""?"[aucun caractère]":x.value)+'</td></tr>').join("")+'</table>':'';
+$("detailStep").textContent=lastNotice||"Exécutez une ligne pour observer ce qu'elle produit.";
+}
+function nettoyerObjetsSansReference(){
+const references=new Set(Object.values(vars).filter(v=>v&&typeof v==="object"&&"ref" in v).map(v=>String(v.ref)));
+const supprimés=Object.keys(objects).filter(id=>!references.has(id));
+const libelles=supprimés.map(id=>"objet #"+id+" ("+objects[id].marque+" "+objects[id].modele+")");
+supprimés.forEach(id=>delete objects[id]);
+if(libelles.length)lastNotice+=" "+libelles.join(", ")+" n'est plus référencé : il est détruit dans cette simulation (comptage de références PHP).";
+}
 function value(k){if(!(k in vars))throw Error("La variable $"+k+" n'est pas définie.");return vars[k]}
 function obj(k){let a=value(k);if(!a||typeof a!=="object"||!("ref" in a))throw Error("$"+k+" ne désigne pas un objet Voiture.");return objects[a.ref]}
 function exec(line){
-let s=line.trim();if(s===""||s.startsWith("//"))return;
+let s=line.trim();lastNotice="";if(s===""||s.startsWith("//"))return;
 let m;
-if((m=s.match(/^\$(\w+)\s*=\s*new Voiture\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*;$/))){let p=Number(m[4]);if(p<0)throw Error("InvalidArgumentException : le prix ne peut pas être négatif.");let id=++counter;objects[id]={marque:m[2],modele:m[3],prix:p};vars[m[1]]={ref:id};return}
-if((m=s.match(/^\$(\w+)\s*=\s*\$(\w+)->(appliquerRemise|getPrix)\(\)\s*;$/))){let o=obj(m[2]);if(m[3]==="appliquerRemise"){o.prix*=.9;vars[m[1]]=null}else{vars[m[1]]=o.prix}return}
-if((m=s.match(/^\$(\w+)\s*=\s*\$(\w+)\s*;$/))){vars[m[1]]=value(m[2]);return}
-if((m=s.match(/^\$(\w+)->(appliquerRemise|getPrix|setPrix)\(\s*(-?\d+(?:\.\d+)?)?\s*\)\s*;$/))){let o=obj(m[1]);if(m[2]==="appliquerRemise"){o.prix*=.9;return}if(m[2]==="getPrix")return;let p=Number(m[3]);if(p<0)throw Error("InvalidArgumentException : le prix ne peut pas être négatif.");o.prix=p;return}
-if((m=s.match(/^echo\s+\$(\w+)->getPrix\(\)\s*;$/))){output.push(String(obj(m[1]).prix));return}
-if((m=s.match(/^echo\s+\$(\w+)\s*;$/))){let v=value(m[1]);output.push(v===null?"[rien : null]":fmt(v));return}
+if((m=s.match(/^\$(\w+)\s*=\s*new Voiture\(\s*["']([^"']+)["']\s*,\s*["']([^"']+)["']\s*,\s*(-?\d+(?:\.\d+)?)\s*\)\s*;$/))){let p=Number(m[4]);if(p<0)throw Error("InvalidArgumentException : le prix ne peut pas être négatif.");let id=++counter;objects[id]={marque:m[2],modele:m[3],prix:p};vars[m[1]]={ref:id};lastNotice="new crée un objet #"+id+" distinct ("+m[2]+" "+m[3]+") ; $"+m[1]+" le désigne.";return}
+if((m=s.match(/^\$(\w+)\s*=\s*\$(\w+)->(appliquerRemise|getPrix)\(\)\s*;$/))){let o=obj(m[2]);if(m[3]==="appliquerRemise"){o.prix*=.9;vars[m[1]]=null;lastNotice="La méthode void modifie le prix de l’objet mais ne renvoie aucune valeur : $"+m[1]+" reçoit null.";}else{vars[m[1]]=o.prix;lastNotice="Le getter renvoie "+o.prix+" : $"+m[1]+" contient maintenant cette valeur.";}return}
+if((m=s.match(/^\$(\w+)\s*=\s*\$(\w+)\s*;$/))){vars[m[1]]=value(m[2]);lastNotice="$"+m[1]+" désigne maintenant la même valeur que $"+m[2]+". Pour un objet, cela ne crée aucune copie.";return}
+if((m=s.match(/^\$(\w+)->(appliquerRemise|getPrix|setPrix)\(\s*(-?\d+(?:\.\d+)?)?\s*\)\s*;$/))){let o=obj(m[1]);if(m[2]==="appliquerRemise"){o.prix*=.9;lastNotice="La remise modifie uniquement l’objet #"+vars[m[1]].ref+" ; son prix vaut maintenant "+o.prix+" €.";return}if(m[2]==="getPrix")return;let p=Number(m[3]);if(p<0)throw Error("InvalidArgumentException : le prix ne peut pas être négatif.");o.prix=p;lastNotice="Le setter a accepté le nouveau prix : "+p+" €.";return}
+if((m=s.match(/^echo\s+\$(\w+)->getPrix\(\)\s*;$/))){let v=String(obj(m[1]).prix);output.push(v);echoTrace.push({expression:"echo $"+m[1]+"->getPrix()",value:v});lastNotice="echo écrit « "+v+" » à la suite du texte déjà affiché, sans retour à la ligne.";return}
+if((m=s.match(/^echo\s+\$(\w+)\s*;$/))){let v=value(m[1]),s=v===null?"":fmt(v);output.push(s);echoTrace.push({expression:"echo $"+m[1],value:s});lastNotice=v===null?"echo sur null n’affiche aucun caractère.":"echo ajoute « "+s+" » à la sortie, sans saut de ligne.";return}
 throw Error("Instruction non reconnue dans ce simulateur. Utilisez les constructions proposées dans les exemples.");
 }
-function step(){if(error>=0||next>=lines.length)return;try{exec(lines[next]);next++;render();if(next>=lines.length)feedback()}catch(e){error=next;render();$("retour").className="status bad";$("retour").textContent="Erreur à la ligne "+(next+1)+" : "+e.message}}
-function feedback(){let ok=false,msg="";if(mission===0){ok=vars.voiture1&&vars.voiture2&&vars.voiture1.ref!==vars.voiture2.ref;msg=ok?"Deux objets distincts : chaque variable désigne une voiture différente.":"Les deux variables désignent le même objet. L'affectation écrase la référence précédente de $voiture1."}if(mission===1){ok=typeof vars.prixFinal==="number";msg=ok?"Le prix a été lu avec getPrix() après la remise : il est maintenant utilisable dans $prixFinal.":"La remise a modifié l'objet, mais appliquerRemise(): void ne renvoie pas le prix. Utilisez getPrix()."}if(mission===2){ok=Object.values(objects).some(o=>o.prix>=0)&&error<0;msg=ok?"Le setter a accepté un prix valide.":"Le setter empêche les prix négatifs : corrigez la valeur passée à setPrix()."}$("retour").className="status "+(ok?"ok":"bad");$("retour").textContent=msg}
+function step(){if(error>=0||next>=lines.length)return;try{exec(lines[next]);next++;nettoyerObjetsSansReference();render();if(next>=lines.length)feedback()}catch(e){error=next;lastNotice="Cette instruction a provoqué une erreur : l’exécution s’arrête ici.";render();$("retour").className="status bad";$("retour").textContent="Erreur à la ligne "+(next+1)+" : "+e.message}}
+function feedback(){let ok=false,msg="";if(mission===0){ok=vars.voiture1&&vars.voiture2&&vars.voiture1.ref!==vars.voiture2.ref;msg=ok?"Deux objets distincts : chaque variable désigne une voiture différente. Sortie PHP : « "+output.join("")+" ».":"Les deux variables désignent le même objet Peugeot : la remise s’applique une seule fois à cet objet. La Clio n’est plus référencée. Sortie PHP réelle : « "+output.join("")+" » (les echo se suivent sans séparateur).";}if(mission===1){ok=typeof vars.prixFinal==="number";msg=ok?"Le prix a été lu avec getPrix() après la remise : il est maintenant utilisable dans $prixFinal.":"La remise a modifié l'objet, mais appliquerRemise(): void ne renvoie pas le prix. Utilisez getPrix()."}if(mission===2){ok=Object.values(objects).some(o=>o.prix>=0)&&error<0;msg=ok?"Le setter a accepté un prix valide.":"Le setter empêche les prix négatifs : corrigez la valeur passée à setPrix()."}$("retour").className="status "+(ok?"ok":"bad");$("retour").textContent=msg}
 $("step").onclick=step;$("all").onclick=()=>{let limit=lines.length;while(next<limit&&error<0)step()};$("reset").onclick=lineSet;$("solution").onclick=()=>{if(confirm("Afficher une solution possible en remplaçant le code saisi ?")){$("editor").value=missions[mission].solution;lineSet()}};$("editor").addEventListener("input",()=>{$("retour").className="status";$("retour").textContent="Code modifié : exécutez de nouveau le programme.";lineSet()});document.querySelectorAll("[data-mission]").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.mission))));choose(0);
 </script></body></html>
