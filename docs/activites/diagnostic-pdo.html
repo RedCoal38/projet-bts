@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Enquête PDO — BTS SIO 2</title><link rel="stylesheet" href="../css/style.css">
+<style>
+body{background:#f3f5f8;color:#233347;font:16px/1.6 system-ui,sans-serif;margin:0}
+.bar{background:#18344c;color:white;padding:13px max(18px,calc((100vw - 1060px)/2));display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.bar a{color:white;text-decoration:none}.bar a:hover{text-decoration:underline}.bar strong{margin-right:auto}
+header{background:#234862;color:#fff;padding:22px max(18px,calc((100vw - 1060px)/2))}
+h1{margin:.1em 0;font-size:1.9rem}main{max-width:1060px;margin:20px auto;padding:0 18px 50px}
+.panel{background:#fff;border:1px solid #d5e0e9;border-radius:9px;padding:22px;margin:19px 0}
+h2{font-size:1.23rem;color:#214a64;margin:0 0 12px}.lead{color:#4d6276}
+pre{background:#eaf2f8;border:1px solid #d3e2ec;padding:14px;overflow:auto;line-height:1.55;border-radius:5px}
+code,pre,textarea{font:14px/1.55 ui-monospace,monospace}
+input[type=number]{font:inherit;width:110px;padding:6px;border:1px solid #9db1c3;border-radius:4px}
+button{border:0;border-radius:5px;background:#1f5576;color:#fff;padding:9px 15px;font:inherit;cursor:pointer;margin:8px 8px 4px 0}
+button:hover{background:#153d57}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d6a64a}
+fieldset{border:1px solid #dce3eb;padding:12px 15px;border-radius:5px;margin:14px 0}
+label.check{display:block;padding:5px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.data{border-collapse:collapse;width:100%;margin:12px 0}
+.data td,.data th{border:1px solid #ccd7e0;padding:7px 10px;text-align:left}.data th{background:#eaf2f8}
+.feedback{background:#f0f6fa;border-left:4px solid #417b9b;padding:12px 15px;margin-top:12px;min-height:20px}
+.feedback.good{border-color:#358057;background:#e9f5ed}.feedback.bad{border-color:#b36b32;background:#fff2e4}
+select{font:inherit;padding:5px 8px;max-width:100%}textarea{width:100%;min-height:120px;padding:12px;border:1px solid #aebfce;background:#f8fbfd;resize:vertical}
+small{color:#587186}a{color:#175b85}@media(max-width:600px){.panel{padding:15px}.bar{gap:12px}}
+</style></head>
+<body><nav class="bar"><strong>BTS SIO 2 · SLAM</strong><a href="../index.html">Accueil</a><a href="../ressources.html">TP et fiches</a><a href="../qcm/php-poo.html">QCM POO</a></nav>
+<header><p>Activité interactive · PHP et base de données</p><h1>Enquête PDO : pourquoi le catalogue ne s'affiche-t-il pas ?</h1><p>Quatre étapes pour comprendre les données, PDO et l'affichage PHP.</p></header>
+<main id="contenu"><section class="panel"><h2>Situation professionnelle</h2><p>La requête fonctionne dans MariaDB, mais une page PHP comporte une erreur. Votre mission est de prévoir son résultat, suivre les variables et réparer l'affichage.</p><p><strong>Mode d'emploi :</strong> faites votre prédiction avant de cliquer sur « Vérifier ». Les données ci-dessous sont simulées dans votre navigateur : aucun véritable programme PHP ni serveur SQL n'est exécuté.</p></section>
+<section class="panel" id="etape1"><h2>1 — Prévoir le résultat SQL</h2>
+<p>Voici les trois livres du jeu de données de démonstration de la médiathèque.</p>
+<table class="data"><thead><tr><th>Titre</th><th>Prix (€)</th></tr></thead><tbody><tr><td>1984</td><td>9,50</td></tr><tr><td>Dune</td><td>11,90</td></tr><tr><td>De bons présages</td><td>10,90</td></tr></tbody></table>
+<div class="grid"><label>Prix minimum (€) <input id="minimum" type="number" step=".1" value="10"></label><label>Prix maximum (€) <input id="maximum" type="number" step=".1" value="15"></label></div>
+<pre>$sql = "SELECT titre, prix FROM livre
+        WHERE prix >= :min AND prix <= :max";
+$requete = $pdo->prepare($sql);
+$parametres = ['min' => $prixMinimum,
+               'max' => $prixMaximum];
+$requete->execute($parametres);</pre>
+<fieldset><legend><strong>Avant d'exécuter : quels livres seront sélectionnés ?</strong></legend>
+<label class="check"><input type="checkbox" class="prediction" value="1984"> 1984</label>
+<label class="check"><input type="checkbox" class="prediction" value="Dune"> Dune</label>
+<label class="check"><input type="checkbox" class="prediction" value="De bons présages"> De bons présages</label>
+</fieldset><button type="button" id="verifier1">Vérifier et simuler le SELECT</button><div class="feedback" id="retour1" aria-live="polite">Choisissez les livres avant de vérifier.</div></section>
+<section class="panel" id="etape2"><h2>2 — Suivre les variables PHP</h2>
+<p>Associez chaque variable au type de valeur réellement contenu après les instructions. Attention : <strong>une requête exécutée n'est pas encore un objet Livre</strong>.</p>
+<pre>$pdo = creerConnexion();
+$requete = $pdo->prepare($sql);
+$requete->execute($parametres);
+$lignes = $requete->fetchAll(PDO::FETCH_ASSOC);
+foreach ($lignes as $ligne) { ... }</pre>
+<div id="roles"></div><button type="button" id="verifier2">Vérifier les correspondances</button><div class="feedback" id="retour2" aria-live="polite">Retrouvez les types et le contenu de chaque variable.</div></section>
+<section class="panel" id="etape3"><h2>3 — Corriger le programme</h2>
+<p>Le développeur affiche les titres avec le code suivant, mais il obtient une erreur. <strong>Modifiez la ligne de l'éditeur</strong> pour afficher le titre de chaque livre. Puis testez votre correction.</p>
+<pre>$lignes = $requete->fetchAll(PDO::FETCH_ASSOC);</pre>
+<textarea id="code" spellcheck="false" aria-label="Code PHP à corriger">foreach ($lignes as $ligne) {
+    echo $ligne->getTitre();
+}</textarea>
+<p><button type="button" id="verifier3">Tester ma correction</button><button type="button" id="indice3">Afficher un indice</button></p><div class="feedback" id="retour3" aria-live="polite">Une erreur de type est présente dans le code.</div></section>
+<section class="panel" id="etape4"><h2>4 — Un bug qui passe inaperçu</h2>
+<p>Reprenez les prix de l'étape 1 et choisissez une fourchette qui ne renvoie <strong>aucun livre</strong>. Simulez ensuite l'exécution et observez ce que devient la boucle <code>foreach</code>.</p>
+<button type="button" id="sans">Tester avec 20 € à 25 €</button><div class="feedback" id="retour4" aria-live="polite">Que devient une boucle sur un tableau vide ?</div></section>
+<section class="panel"><h2>Documentation à consulter</h2><p><a href="https://www.php.net/manual/fr/pdo.prepare.php">PDO::prepare()</a> · <a href="https://www.php.net/manual/fr/pdostatement.execute.php">PDOStatement::execute()</a> · <a href="https://www.php.net/manual/fr/pdostatement.fetchall.php">PDOStatement::fetchAll()</a></p><p><a href="../index.html">Retour à l'accueil du site pédagogique</a></p></section></main>
+<script>
+"use strict";
+const data=[{titre:"1984",prix:9.5},{titre:"Dune",prix:11.9},{titre:"De bons présages",prix:10.9}];
+const $=id=>document.getElementById(id);
+function result(){let a=Number($("minimum").value),b=Number($("maximum").value);return Number.isFinite(a)&&Number.isFinite(b)?data.filter(l=>l.prix>=a&&l.prix<=b):[]}
+function feedback(id,ok,message){const el=$(id);el.className="feedback "+(ok?"good":"bad");el.textContent=message}
+$("verifier1").onclick=function(){const correct=result(),chosen=[...document.querySelectorAll(".prediction:checked")].map(x=>x.value),expected=correct.map(x=>x.titre);let ok=chosen.length===expected.length&&chosen.every(x=>expected.includes(x));feedback("retour1",ok,(ok?"Bien vu ! ":"À revoir : ")+correct.length+" livre(s) sélectionné(s) : "+(expected.join(", ")||"aucun")+". Le filtre s'applique dans MariaDB avant le résultat PDO.")};
+const vars=[["$pdo","Objet PDO"],["$requete","Objet PDOStatement"],["$parametres","Tableau associatif de paramètres"],["$lignes","Tableau de lignes associatives"],["$ligne","Une ligne : tableau associatif"]];
+const choices=["Choisir une réponse","Objet PDO","Objet PDOStatement","Tableau associatif de paramètres","Tableau de lignes associatives","Une ligne : tableau associatif"];
+const holder=$("roles");vars.forEach((v,i)=>{let row=document.createElement("div");row.style.margin="12px 0";let lab=document.createElement("label");let bold=document.createElement("strong");bold.textContent=v[0]+" : ";lab.appendChild(bold);let sel=document.createElement("select");sel.id="role"+i;choices.forEach(c=>{let o=document.createElement("option");o.value=c;o.textContent=c;sel.appendChild(o)});lab.appendChild(sel);row.appendChild(lab);holder.appendChild(row)});
+$("verifier2").onclick=function(){let errors=vars.filter((v,i)=>$("role"+i).value!==v[1]);feedback("retour2",errors.length===0,errors.length===0?"Exact. PDO et PDOStatement sont des objets ; fetchAll(PDO::FETCH_ASSOC) fournit un tableau contenant des tableaux associatifs.":"Encore "+errors.length+" correspondance(s) à revoir. Indice : fetchAll(PDO::FETCH_ASSOC) ne crée aucun objet Livre.")};
+$("verifier3").onclick=function(){let code=$("code").value.replace(/\/\/[^\n]*/g,""),ok=/\$ligne\s*\[\s*['"]titre['"]\s*\]/.test(code)&&!/getTitre\s*\(/.test(code);feedback("retour3",ok,ok?"Correction valide pour ce résultat : $ligne est un tableau associatif, donc $ligne['titre'] affiche le titre. Pour utiliser getTitre(), il faudrait auparavant créer un objet Livre.":"Le résultat de fetchAll(PDO::FETCH_ASSOC) est un tableau de tableaux associatifs. Vous ne pouvez pas appeler getTitre() directement sur $ligne.")};
+$("indice3").onclick=function(){feedback("retour3",false,"Indice : la colonne SQL s'appelle titre. Pour un tableau associatif, on accède à une valeur avec des crochets et sa clé, pas avec ->.")};
+$("sans").onclick=function(){$("minimum").value="20";$("maximum").value="25";let n=result().length;feedback("retour4",true,"La requête renvoie "+n+" ligne. fetchAll() produit []. La boucle foreach s'exécute zéro fois : l'accès erroné à getTitre() n'est pas atteint. Une absence d'erreur ne prouve donc pas que le programme est correct.")};
+</script></body></html>
